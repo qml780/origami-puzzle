@@ -1,0 +1,251 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>折叠消除 · 猫咪折纸</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100svh;display:grid;place-items:center;user-select:none;color:#194c49;font:bold 16px "Microsoft Yahei",sans-serif;background:#e4eee6;background-image:linear-gradient(115deg,#fff8e49c,transparent 55%),repeating-linear-gradient(0deg,#31696606 0 1px,transparent 1px 5px),repeating-linear-gradient(90deg,#31696606 0 1px,transparent 1px 5px)}
+#art{width:100%;height:100%;position:fixed;inset:0;z-index:-1;pointer-events:none}
+main{width:min(92vw,630px,calc(100svh - 194px));min-width:min(92vw,330px);padding:14px 0 18px}
+header,footer,nav,h1,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font:900 clamp(26px,4vh,36px) 'STKaiti','KaiTi',serif;letter-spacing:3px;margin:0}
+
+button,select{font:inherit;cursor:pointer;color:inherit;border:none;background:#fffdf3;border-radius:30px;padding:10px 18px;box-shadow:0 3px 0 #27575122;touch-action:manipulation}
+button:disabled{opacity:.38}button:active{transform:translateY(2px)}
+nav button{padding:9px;display:grid;place-items:center}
+.row{margin:16px 3px 0;font-size:15px}.row b{font:700 21px Georgia;color:#ce503c}
+select{font-size:14px;padding:7px 10px}
+#stage{position:relative;aspect-ratio:1;display:grid;place-items:center;touch-action:none;cursor:grab}
+#stage:active{cursor:grabbing}
+#paper{position:absolute;background:#fffbed;box-shadow:0 1px #c5bda8,0 3px #f7f0d9,0 5px #bfb597,0 14px 24px #4f62492e;isolation:isolate}
+.cell{position:absolute;display:grid;place-items:center;background:linear-gradient(118deg,#fffef7,#faf4e2)}
+.cell.alt{background:linear-gradient(120deg,#f9f2df,#fffdf3)}
+.cell svg{width:86%;height:86%;overflow:visible;filter:drop-shadow(1px 3px 0 #5139251c)}
+.crease{position:absolute;z-index:3;cursor:pointer;display:grid;place-items:center}
+.crease:before{content:'';position:absolute;inset:0;margin:auto}
+.crease.x{height:100%;width:20px;transform:translateX(-50%);top:0}
+.crease.y{width:100%;height:20px;transform:translateY(-50%);left:0}
+.x:before{border-left:1.5px dashed #9e967f88;width:0}
+.y:before{border-top:1.5px dashed #9e967f88;height:0}
+.crease i{position:absolute;border-radius:5px;background:#68968a}
+.x i{width:5px;height:10px;top:-14px}.x i+i{top:auto;bottom:-14px}
+.y i{height:5px;width:10px;left:-14px}.y i+i{left:auto;right:-14px}
+.hot:before{border-color:#007e70;border-width:3px}.hot i{background:#007e70;scale:1.45}
+.hot{z-index:8}.invalid:before{border-color:#df493d}.invalid i{background:#df493d}
+.cell.src{background:#d9ddcf}.src svg{opacity:.16}
+.cell.good:after,.cell.bad:after,.cell.move:after{content:'';position:absolute;inset:6%;border-radius:20%;background:#25c98e25;border:3px solid #2eae78}
+.cell.bad:after{background:#ed412a35;border-color:#da4933;content:'×';color:#b31f11;display:grid;place-items:center;font-size:36px;text-shadow:0 0 4px white}
+.cell.move:after{border:2px dashed #599e96;background:#5dbbaa15}
+.flap{position:absolute;z-index:6;pointer-events:none;box-shadow:0 10px 16px #5e4d2a33;background:#fff9e9}
+.flap .cell{outline:1px dashed #cfbf9f88;outline-offset:-1px}
+.flap:after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,#a5977433,transparent 65%)}
+#note{text-align:center;min-height:44px;font-size:clamp(13px,1.9vh,16px);line-height:1.6}
+footer{justify-content:center;gap:14px}footer button{min-width:25%;font-size:15px}
+#hint,#go{background:#20695d;color:white}
+dialog{width:min(88vw,360px);border:0;padding:28px;color:inherit;background:#fffbed;box-shadow:0 8px #cabea2;border-radius:6px;text-align:center}
+dialog::backdrop{background:#12373480;backdrop-filter:blur(4px)}
+dialog h2{margin:0}dialog p{line-height:1.8;text-align:left;font-weight:500}dialog button{margin:4px}
+@media(max-width:550px){footer button{padding:10px 14px;font-size:14px}nav{gap:6px}.row{font-size:13px}#note{min-height:54px}header{gap:3px}main{padding-top:8px}}
+</style></head>
+<body>
+<svg id="art" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+<defs>
+<g id="paperCat">
+<path fill="#588f86" d="M0 0L62 29H138L200 0L187 109L137 153H63L13 109Z"/>
+<path fill="#92c8b6" d="M0 0L62 29L13 109ZM200 0L138 29L187 109Z"/>
+<path fill="#bcded0" d="M62 29H138L187 109L100 128L13 109Z"/>
+<path fill="#a0cfbf" d="M100 29H138L187 109L100 128Z"/>
+<path fill="#edf2dc" d="M13 109H187L137 153H63Z"/>
+<path fill="#38645e" d="M85 109H115L100 122Z"/>
+<path d="M45 82L59 75L72 82M128 82L141 75L155 82" stroke="#38645e" stroke-width="6" fill="none" stroke-linecap="round"/>
+</g>
+<g id="paw" fill="#df8d77"><ellipse cx="4" cy="10" rx="4" ry="6" transform="rotate(-25 4 10)"/><ellipse cx="13" cy="3" rx="4" ry="6"/><ellipse cx="23" cy="3" rx="4" ry="6"/><ellipse cx="32" cy="10" rx="4" ry="6" transform="rotate(25 32 10)"/><path d="M8 20Q18 5 28 20Q35 33 18 29Q1 33 8 20"/></g></defs>
+<circle cx="1230" cy="190" r="120" fill="#f6bba0" opacity=".5"/>
+<use href="#paperCat" transform="translate(1340 102) scale(-1 1) rotate(8)"/>
+<use href="#paperCat" transform="translate(50 662) rotate(-14) scale(1.25)"/>
+<use href="#paw" transform="translate(205 246) rotate(30)"/><use href="#paw" transform="translate(138 307) rotate(119) scale(.72)"/>
+<use href="#paw" transform="translate(1256 652) rotate(135)"/><use href="#paw" transform="translate(1144 707) rotate(64) scale(.7)"/>
+</svg>
+<main><header><h1><svg width="38" height="38" viewBox="-4 -6 45 43" style="transform:rotate(-16deg)"><use href="#paw"/></svg>折叠消除</h1><nav><button id="sound" aria-label="音效"></button><button id="help" aria-label="折纸说明"></button></nav></header>
+<div class="row"><select id="level" aria-label="选择关卡"></select><span id="remain"></span><span id="score"></span></div>
+<div id="stage"><div id="paper"></div></div><div id="note" aria-live="polite"></div>
+<footer><button id="hint">提示</button><button id="undo">展开一步</button><button id="reset">重来</button></footer>
+</main>
+<dialog id="box"><h2></h2><p></p><button id="go"></button><button id="retry">再折一次</button></dialog>
+<script>
+const seq=n=>Array.from({length:n},(_,i)=>i),count=a=>a.join('').replaceAll('.','').length
+function folds(a){
+let out=[],h=a.length,w=a[0].length
+for(let axis of ['x','y']){
+let n=axis==='x'?w:h
+for(let k=1;k<n;k++){
+let low=k<=n/2,t=Math.min(k,n-k),next=[],pairs=[],bad=[],from=[],dest=[]
+for(let y=0;y<h;y++){
+let row=''
+for(let x=0;x<w;x++){
+let z=axis==='x'?x:y
+if((z<k)===low)continue
+let q=2*k-1-z,xx=axis==='x'?q:x,yy=axis==='y'?q:y,b=a[y][x],c=a[yy]?.[xx]||'.'
+if(q>=0&&q<n){from.push(yy*w+xx);dest.push(y*w+x)}
+if(b!=='.'&&c!=='.'){(b===c?pairs:bad).push(y*w+x);row+='.'}
+else row+=b==='.'?c:b}
+if(row)next.push(row)}
+out.push({axis,k,low,t,next,pairs,bad,from,dest})}}
+return out}
+const cache=new Map()
+function solve(a){
+if(!count(a))return []
+let key=a.join('/')
+if(cache.has(key))return cache.get(key)
+let best=null
+for(let f of folds(a).filter(f=>!f.bad.length).sort((p,q)=>q.pairs.length-p.pairs.length)){
+let r=solve(f.next)
+if(r&&(!best||r.length+1<best.length))best=[f,...r]
+if(best?.length===1)break}
+cache.set(key,best);return best}
+const levels=[
+["ABBA","CDDC","BAAB"],
+["D..D","B..B","A.DA","A.DA"],
+["BAB..",".BA..","..A.B","B..BA"],
+["..CDD",".C...","..CCC",".DCD.","B...B"],
+["D.AA.D",".D.CDA",".CC.CA","...BB.",".CC..."],
+["ABBA..","D..DDD","AAAA.B","A...AA","CAAC..","...A.B"],
+["C.ABBA.","B..CCC.","C.CB.C.","..AC.A.","..B..B.","CCBDDB."],
+["CDAD...","....D.A",".AD....","A.D..CC","DDAD...","C.AD.C.",".D.DD.C"],
+["A...ADD","C...CCC",".C..C..","A.DD.AA","BBB...B","A.DD...",".BDDB.."]]
+const $=id=>document.getElementById(id),paper=$('paper'),stage=$('stage'),box=$('box')
+const catNames={A:'橘猫',B:'黑猫',C:'三花猫',D:'蓝猫'}
+function catHead(kind){
+const orange=kind==='A',black=kind==='B',calico=kind==='C'
+const fur={A:'#ffac48',B:'#363448',C:'#fffdf6',D:'#86b7d9'}[kind]
+const outline={A:'#9c4a24',B:'#272333',C:'#8b6550',D:'#345779'}[kind]
+const face='M10 43Q8 20 13 9Q16 3 35 22Q50 18 65 22Q84 3 87 9Q92 20 90 43C104 73 81 91 50 91S-4 73 10 43Z'
+const pattern=orange?
+'<path fill="#d96526" d="M33 23L41 21Q41 45 33 23M45 21H55Q50 54 45 21M59 21L67 23Q59 45 59 21M8 51L20 56L7 59M8 64L21 66L11 71M92 51L80 56L93 59M92 64L79 66L89 71"/><ellipse cx="50" cy="74" rx="24" ry="15" fill="#ffe9bb"/>':
+black?'<path fill="#fff8e4" d="M50 23Q49 32 42 35Q49 36 50 45Q52 36 58 35Q52 32 50 23"/>':
+calico?'<path fill="#f3a14a" d="M10 43Q8 20 13 9Q16 3 35 22L47 21Q48 51 9 49Z"/><path fill="#494251" d="M56 21L65 22Q84 3 87 9Q92 20 90 43L92 49Q64 47 56 21Z"/><path fill="#f5b15a" d="M65 88Q76 69 91 69Q84 84 65 88"/>':
+'<path fill="#eafaff" d="M50 34Q42 65 10 69Q17 90 50 91Q83 90 90 69Q58 65 50 34"/><path fill="#4d82ad" d="M28 24L35 22L25 40ZM72 24L65 22L75 40Z"/>'
+const eyes=orange?'<path d="M24 56Q31 44 38 56M62 56Q69 44 76 56" fill="none" stroke="#4a2925" stroke-width="4.7"/>':
+black?'<g fill="#ffe278"><ellipse cx="30" cy="54" rx="10" ry="11"/><ellipse cx="70" cy="54" rx="10" ry="11"/></g><path d="M31 49V59M69 49V59" stroke="#272333" stroke-width="6"/>':
+calico?'<ellipse cx="31" cy="55" rx="5" ry="7" fill="#402e32"/><circle cx="29.5" cy="52" r="1.8" fill="white"/><path d="M63 50L75 55L63 59" fill="none" stroke="#402e32" stroke-width="4.5"/>':
+'<path d="M24 52Q31 61 38 52M62 52Q69 61 76 52" stroke="#263f59" fill="none" stroke-width="4.5"/>'
+return '<title>'+catNames[kind]+'</title><g stroke-linecap="round" stroke-linejoin="round"><path fill="'+fur+'" d="'+face+'"/>'+pattern+
+'<path d="'+face+'" fill="none" stroke="'+outline+'" stroke-width="3.5"/><path fill="#ff9b96" d="M16 35L17 15L29 26ZM84 35L83 15L71 26Z"/>'+eyes+
+'<path stroke="#f58d89" stroke-width="5" d="M21 65h7M72 65h7"/><path d="M45 62Q50 60 55 62L50 67Z" fill="'+(black?'#ffb5ae':'#824052')+'"/><path d="M50 67C49 73 43 74 40 69M50 67C51 73 57 74 60 69" fill="none" stroke="'+(black?'#fff3d9':'#493037')+'" stroke-width="3"/><path d="M16 59L2 56M16 68L3 73M84 59L98 56M84 68L97 73" stroke="'+outline+'" stroke-width="2.7"/></g>'}
+const symbols=Object.fromEntries(Object.keys(catNames).map(k=>[k,catHead(k)]))
+const svg=d=>'<svg viewBox="0 0 100 100">'+d+'</svg>'
+function icon(d){return '<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'}
+$('help').innerHTML=icon('M8 8a4 4 0 1 1 6 3.5Q12 13 12 15M12 19v.3')
+let audio=true,ctx
+function speaker(){$('sound').innerHTML=icon('M3 9h4l5-5v16l-5-5H3Z'+(audio?'M16 8q4 4 0 8m3-11q7 7 0 14':'M16 9l6 6m0-6-6 6'))}
+function tone(n){if(!audio||!window.AudioContext)return
+ctx??=new AudioContext();let o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=380*2**(n/12);o.connect(g);g.connect(ctx.destination);g.gain.value=.07;g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.38);o.start();o.stop(ctx.currentTime+.38)}
+speaker();$('sound').onclick=()=>{audio=!audio;speaker();tone(9)}
+
+let a,lv=0,moves=[],options=[],active=null,drag=null,busy=false,goal=0
+const note=t=>$('note').textContent=t
+$('level').innerHTML=levels.map((_,i)=>'<option value="'+i+'">第 '+(i+1)+' / 9 关</option>').join('')
+function lock(v){busy=v;for(let id of ['level','hint','reset','help','undo'])$(id).disabled=v||id==='undo'&&!moves.length}
+function render(){
+let w=a[0].length,h=a.length,unit=89/Math.max(w,h,4)
+paper.style.width=w*unit+'%';paper.style.height=h*unit+'%'
+options=folds(a);active=null;drag=null
+paper.innerHTML=[...a.join('')].map((c,i)=>'<div class="cell '+((i%w+Math.floor(i/w))%2?'alt':'')+'" style="width:'+100/w+'%;height:'+100/h+'%;left:'+i%w*100/w+'%;top:'+Math.floor(i/w)*100/h+'%">'+(c==='.'?'':svg(symbols[c]))+'</div>').join('')+options.map((f,i)=>'<div data-id="'+i+'" class="crease '+f.axis+'" style="'+(f.axis==='x'?'left:'+100*f.k/w:'top:'+100*f.k/h)+'%"><i></i><i></i></div>').join('')
+$('remain').innerHTML='还剩 <b>'+count(a)/2+'</b> 对'
+$('score').innerHTML='已折 <b>'+moves.length+'</b> 次'
+lock(false)
+if(!count(a))return
+if(!solve(a)){note('这一步之后无法配完，点「展开一步」试试别的折法。');return}
+if(!moves.length&&!lv){hint();note('点中间绿色虚线，或把左边的橘猫拖到右边。')}
+else note('同款猫头叠在一起就能配对，空格可以接住猫头。')}
+function start(){lv=+$('level').value;a=levels[lv];moves=[];goal=solve(a).length;render()}
+function clear(){
+paper.querySelector('.flap')?.remove()
+for(let e of paper.children)e.classList.remove('src','good','bad','hot','invalid','move')
+active=null}
+function show(f){
+if(active===f)return
+clear();active=f
+let line=paper.querySelector('[data-id="'+options.indexOf(f)+'"]')
+line.classList.add('hot');if(f.bad.length)line.classList.add('invalid')
+for(let j of f.from)paper.children[j].classList.add('src')
+for(let j of f.pairs)paper.children[j].classList.add('good')
+for(let j of f.bad)paper.children[j].classList.add('bad')
+f.dest.forEach((j,i)=>{if(a.join('')[j]==='.'&&a.join('')[f.from[i]]!=='.')paper.children[j].classList.add('move')})
+note(f.bad.length?'有 '+f.bad.length+' 处猫头不同，换一条折痕。':f.pairs.length?'这一折能消掉 '+f.pairs.length+' 对猫头。':'这一折会把猫头移到空白处。')}
+function hint(){
+let s=solve(a)
+if(!s){note('需要先展开一步，换条折痕。');return}
+let f=options.find(f=>f.axis===s[0].axis&&f.k===s[0].k)
+show(f);note('点绿色虚线，'+(f.pairs.length?'消掉 '+f.pairs.length+' 对猫头。':'先把猫头移到空格上。'))}
+function flap(f){
+let w=a[0].length,h=a.length,x=f.axis==='x',p=document.createElement('div'),n=x?w:h
+p.className='flap'
+p.style.cssText=(x?'top:0;height:100%;width:':'left:0;width:100%;height:')+f.t*100/n+'%;'+(x?'left:':'top:')+(f.low?0:f.k*100/n)+'%;transform-origin:'+(x?(f.low?'right':'left')+' center':'center '+(f.low?'bottom':'top'))
+for(let j of f.from){
+let c=paper.children[j].cloneNode(true);c.classList.remove('src')
+let cw=x?f.t:w,ch=x?h:f.t
+c.style.cssText='width:'+100/cw+'%;height:'+100/ch+'%;left:'+(j%w-(x&&!f.low?f.k:0))*100/cw+'%;top:'+(Math.floor(j/w)-(!x&&!f.low?f.k:0))*100/ch+'%'
+p.append(c)}
+paper.append(p);return p}
+const wait=ms=>new Promise(r=>setTimeout(r,ms))
+async function commit(f){
+if(!f||busy)return
+show(f);lock(true)
+let p=flap(f),rot=deg=>'rotate'+(f.axis==='x'?'Y':'X')+'('+deg+'deg)'
+if(f.bad.length){
+tone(-10);await p.animate([{transform:rot(0)},{transform:rot(48)},{transform:rot(0)}],360).finished
+clear();lock(false);note('不同猫头不能叠在一起，试试其他虚线。');return}
+tone(-2)
+await p.animate([{transform:rot(0)},{transform:rot(86),filter:'brightness(.84)',offset:.45},{transform:rot(180)}],{duration:415,easing:'ease-in-out',fill:'forwards'}).finished
+for(let j of f.pairs){
+let k=f.dest.indexOf(j)
+for(let c of [p.children[k],paper.children[j]])c.firstChild.animate([{scale:'1'},{scale:'1.24',offset:.32},{scale:'0',rotate:'60deg'}],{duration:245,fill:'forwards'})
+let star=document.createElement('div');star.style.cssText='position:absolute;z-index:12;pointer-events:none;display:grid;place-items:center;color:#db882d;font-size:28px;left:'+paper.children[j].style.left+';top:'+paper.children[j].style.top+';width:'+paper.children[j].style.width+';height:'+paper.children[j].style.height
+star.textContent='✦';paper.append(star);star.animate([{scale:'0'},{scale:'1.6'},{opacity:0,scale:'2'}],{duration:300,fill:'forwards'})}
+if(f.pairs.length)tone(8)
+await wait(290)
+moves.push(a);a=f.next;render()
+paper.animate([{scale:'.94',opacity:.65},{scale:'1',opacity:1}],190)
+if(!count(a)){
+tone(15);let end=lv===levels.length-1
+modal(end?'九张纸，全部解开！':'猫咪都配对啦！','用了 '+moves.length+' 折，'+(moves.length===goal?'正好是这一关的最少折数。':'最少可以用 '+goal+' 折完成。'),end?'回到第一关':'下一关',()=>{$('level').value=(lv+1)%levels.length;start()},true)}}
+function coords(e){
+let r=paper.getBoundingClientRect()
+return {x:(e.clientX-r.left)/r.width*a[0].length,y:(e.clientY-r.top)/r.height*a.length}}
+function nearest(e){
+let c=coords(e),r=paper.getBoundingClientRect()
+let d=22,choice=null
+for(let f of options){
+let x=f.axis==='x',v=Math.abs(c[f.axis]-f.k)*(x?r.width/a[0].length:r.height/a.length)
+if(v<d){choice=f;d=v}}
+return choice}
+stage.onpointerdown=e=>{
+if(busy||drag||e.button!==0||!count(a))return
+let c=coords(e),line=e.target.closest('.crease')
+drag={id:e.pointerId,c,choice:line?options[+line.dataset.id]:nearest(e),moved:false}
+stage.setPointerCapture(e.pointerId)}
+stage.onpointermove=e=>{
+if(!drag||drag.id!==e.pointerId||busy)return
+let c=coords(e),dx=c.x-drag.c.x,dy=c.y-drag.c.y
+if(Math.max(Math.abs(dx),Math.abs(dy))<.22)return
+let axis=Math.abs(dx)>Math.abs(dy)?'x':'y',n=axis==='x'?a[0].length:a.length
+if(n<2)return
+let u=Math.max(0,Math.min(n-1,Math.floor(drag.c[axis]))),v=c[axis],positive=v>drag.c[axis]
+let k=Math.max(1,Math.min(n-1,Math.round((u+.5+v)/2)))
+if(positive)k=Math.min(n-1,Math.max(u+1,k));else k=Math.max(1,Math.min(u,k))
+let f=options.find(f=>f.axis===axis&&f.k===k)
+drag.moved=true;drag.choice=f;show(f)}
+stage.onpointerup=e=>{
+if(!drag||drag.id!==e.pointerId)return
+let f=drag.choice;drag=null
+if(f)commit(f);else note('点两格之间的虚线，或从猫头拖向它的同伴。')}
+stage.onpointercancel=stage.onlostpointercapture=e=>{if(drag?.id===e.pointerId){drag=null;clear()}}
+function undo(){if(!busy&&moves.length){a=moves.pop();render()}}
+$('level').onchange=start;$('undo').onclick=undo;$('reset').onclick=start;$('hint').onclick=hint
+function modal(title,body,label,fn,win=false){
+box.querySelector('h2').textContent=title;box.querySelector('p').textContent=body
+$('go').textContent=label;$('go').onclick=()=>{box.close();fn()}
+$('retry').hidden=!win;$('retry').onclick=()=>{box.close();start()}
+box.oncancel=e=>{if(win)e.preventDefault()};box.showModal()}
+$('help').onclick=()=>modal('沿虚线折一折','点虚线或它两端的短线，纸张较窄的一边会翻过去。也可以把一只猫拖向另一个，松手折叠。绿色框代表配对消除，空格会接住猫头，红叉代表不同猫头冲突。纸越折越小，把所有猫头消完就过关。','继续折纸',()=>{})
+start()
+</script></body></html>
